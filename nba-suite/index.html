@@ -63,8 +63,8 @@
         <ol class="flow">
           <li><span class="step">1</span><span><strong>airball</strong> does the measuring. It turns the fixture list into rest, travel, time-zone shift, schedule density and altitude, game by game.</span></li>
           <li><span class="step">2</span><span><strong>airball_api</strong> serves those same numbers over the web, so other tools do not have to recalculate them, or quietly define them differently.</span></li>
-          <li><span class="step">3</span><span><strong>The Road Trip Report</strong> and <strong>Game Density</strong> turn the numbers into pages a person can read in a minute.</span></li>
-          <li><span class="step">4</span><span><strong>The XGBoost model</strong> tests whether the schedule measures help predict results at all, and says plainly where they do not.</span></li>
+          <li><span class="step">3</span><span><strong>NBA Schedule Density</strong>, the one app, turns the numbers into pages a person can read in a minute: season density, a team's next stretch, players, and win chance for the next game.</span></li>
+          <li><span class="step">4</span><span><strong>The XGBoost model</strong> behind the app's win chance tests whether the schedule measures help predict results at all, and says plainly where they do not.</span></li>
         </ol>
 
         <h2>The pieces</h2>
@@ -78,17 +78,13 @@
         <p>A small web API in front of airball. It answers questions like "show me this team's next two weeks" or "how dense is every team's schedule in this window" with the same definitions the package uses, plus a note on where the data came from and which version produced it. The point is boring on purpose: one definition, served once, reused everywhere, instead of five spreadsheets drifting apart.</p>
         <p class="piece-links"><a href="https://github.com/josedv82/airball_api">Code and documentation on GitHub</a></p>
 
-        <h3>Road Trip Report</h3>
-        <p>Pick a team and a stretch of dates and it lays the whole trip out on one page: a day-by-day load timeline, the route, the pinch points where travel and short rest pile up, and how the stretch compares with the rest of the league over the same window. Players are listed with their recent minutes against their own usual baseline and who has just come back from absence. That is context, shown as fact. There is no injury risk score and no "predicted to miss" label, for reasons explained below.</p>
-        <p class="piece-links"><a href="https://josedv82.github.io/road-trip-report/">Open the Road Trip Report</a> · <a href="https://github.com/josedv82/road-trip-report">Code on GitHub</a></p>
-
-        <h3>Game Density</h3>
-        <p>The league-wide view. Instead of one trip, it shows how crowded each team's schedule is and where the pressure sits across the season, so a hard week can be seen against what everyone else is dealing with at the same time. A stretch only looks brutal or gentle in comparison.</p>
-        <p class="piece-links"><a href="https://josedv82.github.io/NBA-Game-Density-App/web/">Open Game Density</a> · <a href="https://github.com/josedv82/NBA-Game-Density-App">Code on GitHub</a></p>
+        <h3>NBA Schedule Density</h3>
+        <p>The one app. The league-wide view shows how crowded each team's schedule is and where the pressure sits across the season, so a hard week can be seen against what everyone else is dealing with at the same time. Team, Next stretch lays a chosen stretch of dates out on one page: a day-by-day load timeline, the route, the pinch points where travel and short rest pile up, and how the stretch compares with the rest of the league over the same window. Players are listed with their recent minutes against their own usual baseline and who has just come back from absence. That is context, shown as fact. There is no injury risk score and no "predicted to miss" label, for reasons explained below. The Game screen adds win chance for each team's next game, and League, Model shows how often that win chance is right. The old Road Trip Report and prediction sites forward into these screens.</p>
+        <p class="piece-links"><a href="https://josedv82.github.io/NBA-Game-Density-App/web/">Open NBA Schedule Density</a> · <a href="https://github.com/josedv82/NBA-Game-Density-App">Code on GitHub</a></p>
 
         <h3>XGBoost game predictions</h3>
-        <p>A model that estimates the home team's chance of winning, using only what is known before tip-off: how strong the two teams have been, who is listed as unavailable, and what each schedule has looked like. No betting lines, no tracking data, nothing from the game itself. It was trained on 9,002 games from 2018-19 to 2024-25 and scored once, at the end, on the held-out 2025-26 season.</p>
-        <p class="piece-links"><a href="https://josedv82.github.io/NBA_Schedule_XGBoost_Classifier/">Open the model page</a> · <a href="https://github.com/josedv82/NBA_Schedule_XGBoost_Classifier">Code on GitHub</a></p>
+        <p>The model behind the app's win chance. It estimates the home team's chance of winning, using only what is known before tip-off: how strong the two teams have been, who is listed as unavailable, and what each schedule has looked like. No betting lines, no tracking data, nothing from the game itself. It was trained on 9,002 games from 2018-19 to 2024-25 and scored once, at the end, on the held-out 2025-26 season.</p>
+        <p class="piece-links"><a href="https://josedv82.github.io/NBA-Game-Density-App/web/?view=league&amp;tab=model">See it in the app, League, Model</a> · <a href="https://github.com/josedv82/NBA_Schedule_XGBoost_Classifier">Code on GitHub</a></p>
 
         <h2>What it found</h2>
         <p>Rest, travel and home court on their own barely beat a coin flip. On log loss, which scores the probabilities themselves and punishes confident wrong answers, they do slightly worse than simply always picking the home team. Team strength does most of the work. Knowing who is out adds a real improvement on top of that. The schedule adds a little, and only a little.</p>
@@ -122,7 +118,7 @@
           <li>Every number carries its source. When a source is unavailable or a value cannot be worked out, the tools say so instead of guessing.</li>
         </ul>
 
-        <p class="note">All of it is open source. Start with the <a href="https://josedv82.github.io/road-trip-report/">Road Trip Report</a> if you want to see a schedule, <a href="https://josedv82.github.io/NBA-Game-Density-App/web/">Game Density</a> if you want the league view, or the <a href="https://josedv82.github.io/NBA_Schedule_XGBoost_Classifier/">model page</a> if you want the numbers behind the nudge.</p>
+        <p class="note">All of it is open source. Start with <a href="https://josedv82.github.io/NBA-Game-Density-App/web/">NBA Schedule Density</a>: Team, Next stretch for a schedule, the league view for comparison, or League, Model for the numbers behind the nudge.</p>
       </div>
     </article>
 
