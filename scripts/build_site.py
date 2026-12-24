@@ -98,6 +98,11 @@ def build(root=ROOT):
     output.mkdir()
     shutil.copytree(root / "static", output / "static")
     (output / "index.html").write_text(version_assets(homepage), encoding="utf-8")
+    case_study = root / "nba-suite"
+    if case_study.exists():
+        shutil.copytree(case_study, output / "nba-suite")
+        for page in (output / "nba-suite").rglob("*.html"):
+            page.write_text(version_assets(page.read_text(encoding="utf-8")), encoding="utf-8")
     (output / ".nojekyll").touch()
     (output / "essays").mkdir()
     if (root / "articles/images").exists():
