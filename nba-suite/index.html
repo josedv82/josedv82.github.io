@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>The NBA schedule suite — Jose Fernandez</title>
+  <meta name="description" content="Open tools that measure NBA travel, rest and schedule density, and test how much the schedule actually changes results. Short answer: it is a nudge, not the story.">
+  <link rel="canonical" href="https://josedv82.github.io/nba-suite/">
+  <meta name="theme-color" content="#f7f7f5" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#0f0f0e" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="article">
+  <meta property="og:url" content="https://josedv82.github.io/nba-suite/">
+  <meta property="og:title" content="The NBA schedule suite">
+  <meta property="og:description" content="Open tools that measure NBA travel, rest and schedule density, and test how much the schedule actually changes results.">
+  <meta name="twitter:card" content="summary">
+  <link rel="icon" href="../static/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="../static/css/style.css">
+  <script src="../static/js/theme.js"></script>
+  <style>
+    /* This page uses plain lists and space to separate sections.
+       No cards, and no left or top borders anywhere on it. */
+    body { align-items: flex-start; }
+    .page { max-width: 42rem; }
+    .footer { border-top: 0; padding-top: 0; }
+    .lede { font-size: 1.1875rem; line-height: 1.65; text-wrap: pretty; }
+    .essay-body h2 { margin-top: 1.75rem; }
+    .essay-body h3 { font-size: 1.3125rem; margin-top: 1.25rem; }
+    .piece-links { font-family: var(--sans); font-size: 0.875rem; color: var(--muted); }
+    .piece-links a { color: var(--muted); }
+    .piece-links a:hover, .piece-links a:focus-visible { color: var(--text); }
+    .flow { list-style: none; padding-left: 0; display: grid; gap: 0.75rem; }
+    .flow li { display: grid; grid-template-columns: 2rem 1fr; gap: 0.75rem; }
+    .flow .step { font-family: var(--sans); font-size: 0.8125rem; color: var(--muted); padding-top: 0.45rem; }
+    .table-wrap { overflow-x: auto; }
+    table { border-collapse: collapse; width: 100%; font-family: var(--sans); font-size: 0.9375rem; line-height: 1.5; }
+    caption { text-align: left; font-size: 0.8125rem; color: var(--muted); padding-bottom: 0.75rem; }
+    th, td { text-align: left; padding: 0.55rem 1rem 0.55rem 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+    th { font-weight: 600; }
+    td.num, th.num { text-align: right; padding-right: 0; font-variant-numeric: tabular-nums; }
+    .note { font-size: 1rem; color: var(--muted); }
+    @media (max-width: 560px) {
+      .flow li { grid-template-columns: 1.5rem 1fr; }
+      th, td { padding-right: 0.6rem; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <nav class="essay-nav" aria-label="Page navigation">
+      <a class="site-name" href="../index.html">Jose Fernandez</a>
+      <a class="more" href="../index.html#projects-heading">← All projects</a>
+    </nav>
+
+    <article class="essay">
+      <header class="essay-header">
+        <p class="section-title">Project</p>
+        <h1 class="essay-title">The NBA schedule suite</h1>
+        <p class="lede">A set of open tools that measure how hard an NBA schedule is: the travel, the rest, the crowded weeks. They share one set of definitions, so a number means the same thing in every place it appears. Then one of them asks the harder question: how much does any of this change who wins? The honest answer is less than it feels like it should. The schedule is a nudge, not the story.</p>
+      </header>
+
+      <div class="essay-body">
+        <h2>How the pieces fit</h2>
+        <ol class="flow">
+          <li><span class="step">1</span><span><strong>airball</strong> does the measuring. It turns the fixture list into rest, travel, time-zone shift, schedule density and altitude, game by game.</span></li>
+          <li><span class="step">2</span><span><strong>airball_api</strong> serves those same numbers over the web, so other tools do not have to recalculate them, or quietly define them differently.</span></li>
+          <li><span class="step">3</span><span><strong>The Road Trip Report</strong> and <strong>Game Density</strong> turn the numbers into pages a person can read in a minute.</span></li>
+          <li><span class="step">4</span><span><strong>The XGBoost model</strong> tests whether the schedule measures help predict results at all, and says plainly where they do not.</span></li>
+        </ol>
+
+        <h2>The pieces</h2>
+
+        <h3>airball</h3>
+        <p>An R package, and the foundation everything else stands on. For each game it works out rest days and rest hours for both teams, the distance travelled from the previous arena, the time-zone shift at tip-off, back-to-backs, games in the previous 7 and 14 days, three-in-four and four-in-six stretches, and the altitude of the venue. It also reads the league injury reports and groups repeat listings into spells, so a player listed as out for three weeks is one absence, not twenty-one.</p>
+        <p>Two rules run through it. Travel is arena to arena, not city centre to city centre, and neutral-site games in places like Mexico City or Paris are handled as the venues they are. And when something is not known, it stays missing. A gap is shown as a gap, never filled with a plausible-looking zero.</p>
+        <p class="piece-links"><a href="https://github.com/josedv82/airball">Code and documentation on GitHub</a></p>
+
+        <h3>airball_api</h3>
+        <p>A small web API in front of airball. It answers questions like "show me this team's next two weeks" or "how dense is every team's schedule in this window" with the same definitions the package uses, plus a note on where the data came from and which version produced it. The point is boring on purpose: one definition, served once, reused everywhere, instead of five spreadsheets drifting apart.</p>
+        <p class="piece-links"><a href="https://github.com/josedv82/airball_api">Code and documentation on GitHub</a></p>
+
+        <h3>Road Trip Report</h3>
+        <p>Pick a team and a stretch of dates and it lays the whole trip out on one page: a day-by-day load timeline, the route, the pinch points where travel and short rest pile up, and how the stretch compares with the rest of the league over the same window. Players are listed with their recent minutes against their own usual baseline and who has just come back from absence. That is context, shown as fact. There is no injury risk score and no "predicted to miss" label, for reasons explained below.</p>
+        <p class="piece-links"><a href="https://josedv82.github.io/road-trip-report/">Open the Road Trip Report</a> · <a href="https://github.com/josedv82/road-trip-report">Code on GitHub</a></p>
+
+        <h3>Game Density</h3>
+        <p>The league-wide view. Instead of one trip, it shows how crowded each team's schedule is and where the pressure sits across the season, so a hard week can be seen against what everyone else is dealing with at the same time. A stretch only looks brutal or gentle in comparison.</p>
+        <p class="piece-links"><a href="https://josedv82.github.io/NBA-Game-Density-App/web/">Open Game Density</a> · <a href="https://github.com/josedv82/NBA-Game-Density-App">Code on GitHub</a></p>
+
+        <h3>XGBoost game predictions</h3>
+        <p>A model that estimates the home team's chance of winning, using only what is known before tip-off: how strong the two teams have been, who is listed as unavailable, and what each schedule has looked like. No betting lines, no tracking data, nothing from the game itself. It was trained on 9,002 games from 2018-19 to 2024-25 and scored once, at the end, on the held-out 2025-26 season.</p>
+        <p class="piece-links"><a href="https://josedv82.github.io/NBA_Schedule_XGBoost_Classifier/">Open the model page</a> · <a href="https://github.com/josedv82/NBA_Schedule_XGBoost_Classifier">Code on GitHub</a></p>
+
+        <h2>What it found</h2>
+        <p>Rest, travel and home court on their own barely beat a coin flip. On log loss, which scores the probabilities themselves and punishes confident wrong answers, they do slightly worse than simply always picking the home team. Team strength does most of the work. Knowing who is out adds a real improvement on top of that. The schedule adds a little, and only a little.</p>
+
+        <div class="table-wrap">
+          <table>
+            <caption>Held-out 2025-26 season, 1,352 games. Lower log loss is better. AUC of 0.50 is a coin flip.</caption>
+            <thead>
+              <tr><th scope="col">Model</th><th scope="col" class="num">Log loss</th><th scope="col" class="num">AUC</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Always pick the home team</td><td class="num">0.686</td><td class="num">0.500</td></tr>
+              <tr><td>Schedule only</td><td class="num">0.691</td><td class="num">0.522</td></tr>
+              <tr><td>Team strength and form only</td><td class="num">0.609</td><td class="num">0.721</td></tr>
+              <tr><td>Full model, with injury availability</td><td class="num">0.594</td><td class="num">0.739</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <p>That ordering, strength first, availability second, schedule a nudge, is the finding. It does not mean travel and rest are irrelevant to planning a week or looking after players. It means that, at the level of picking winners, their effect is small next to how good the teams are and who is actually playing. Those are different questions, and the tools above are mostly built for the first one.</p>
+
+        <h2>What I chose not to build</h2>
+        <p>I tested whether recent load could predict which players would appear on the injury list in the following week. It could sort players into rougher and safer groups, but the highest-risk group was still wrong about seven times in ten, and an injury listing is not a diagnosis: it includes illness and rest as well as real injuries. A score that confident and that often wrong would do more harm than good, so it stayed an analysis. The report shows who is out, who just came back, and whose minutes have jumped. It does not put a probability on anyone getting hurt.</p>
+        <p>An earlier version of the model also had to be thrown out. It had learned from information that would not have been available before the game, which made it look better than it was. The numbers above come from the rebuilt version, with that leak closed and the test season kept aside until the end.</p>
+
+        <h2>Limits worth knowing</h2>
+        <ul>
+          <li>Travel is arena-to-arena distance. It is a load proxy, not the flight a team actually took, and it knows nothing about delays or sleep.</li>
+          <li>Availability is weighted by the minutes a player usually plays, so a starter counts for more than a bench player. Rookies and players whose role has just changed are approximate, and a late scratch after the last report will be missed.</li>
+          <li>Venue elevations are rounded and marked provisional. Denver is the only home arena high enough to matter under the current threshold, and that part is not close.</li>
+          <li>Every number carries its source. When a source is unavailable or a value cannot be worked out, the tools say so instead of guessing.</li>
+        </ul>
+
+        <p class="note">All of it is open source. Start with the <a href="https://josedv82.github.io/road-trip-report/">Road Trip Report</a> if you want to see a schedule, <a href="https://josedv82.github.io/NBA-Game-Density-App/web/">Game Density</a> if you want the league view, or the <a href="https://josedv82.github.io/NBA_Schedule_XGBoost_Classifier/">model page</a> if you want the numbers behind the nudge.</p>
+      </div>
+    </article>
+
+    <footer class="footer">
+      <ul class="links">
+        <li><a href="https://x.com/the_hidden_game" target="_blank" rel="noopener noreferrer">X (Twitter)</a></li>
+        <li><a href="https://www.linkedin.com/in/josefernandez1/" target="_blank" rel="noopener noreferrer">LinkedIn</a></li>
+      </ul>
+      <button class="theme-toggle" type="button" aria-label="Switch to dark theme">
+        <svg class="icon icon-sun" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+          <circle cx="12" cy="12" r="4.25" fill="none" stroke="currentColor" stroke-width="1.5"/>
+          <path d="M12 2.5v2.2M12 19.3v2.2M2.5 12h2.2M19.3 12h2.2M5.3 5.3l1.6 1.6M17.1 17.1l1.6 1.6M18.7 5.3l-1.6 1.6M6.9 17.1l-1.6 1.6"
+                fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+        </svg>
+        <svg class="icon icon-moon" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" focusable="false">
+          <path d="M20 14.2A8.2 8.2 0 0 1 9.8 4a8.2 8.2 0 1 0 10.2 10.2Z"
+                fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/>
+        </svg>
+      </button>
+    </footer>
+  </main>
+</body>
+</html>

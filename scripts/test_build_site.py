@@ -86,6 +86,19 @@ class BuildTests(unittest.TestCase):
         second = (self.root / '_site/index.html').read_text()
         self.assertNotIn('style.css?v=' + version, second)
 
+    def test_nba_suite_case_study_is_copied_and_versioned(self):
+        page_dir = self.root / 'nba-suite'
+        page_dir.mkdir()
+        (page_dir / 'index.html').write_text(
+            '<link rel="stylesheet" href="../static/css/style.css">NBA schedule suite'
+        )
+        (self.root / 'static/css').mkdir()
+        (self.root / 'static/css/style.css').write_text('body { color: black; }')
+        build(self.root)
+        page = (self.root / '_site/nba-suite/index.html').read_text()
+        self.assertIn('NBA schedule suite', page)
+        self.assertRegex(page, r'\.\./static/css/style\.css\?v=[a-f0-9]+')
+
 
 if __name__ == "__main__":
     unittest.main()
